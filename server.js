@@ -4,7 +4,7 @@ const mongoose = require("mongoose");
 const app = express();
 
 // constant
-const PORT = 5000;
+const PORT = 8000;
 const LOCALHOST_IP = "127.0.0.1";
 const MONGO_URI = `mongodb://${LOCALHOST_IP}:27017/Url_Shortner`;
 

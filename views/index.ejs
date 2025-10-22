@@ -11,51 +11,87 @@
       crossorigin="anonymous"
     />
     <title>URL Shortener</title>
+    <style>
+      body {
+        background: #f7f9fc;
+      }
+      h1 {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        text-align: center;
+        font-weight: 700;
+      }
+      .card {
+        margin-bottom: 1rem;
+      }
+      .input-group input {
+        border-radius: 0.25rem 0 0 0.25rem;
+      }
+      .copy-btn {
+        cursor: pointer;
+      }
+    </style>
   </head>
   <body>
     <div class="container">
-      <h1>URL Shortener</h1>
-      <form action="/shorturls" method="POST" class="my-4 forminline">
-        <label for="fullUrl" class="visually-hidden">URL</label>
-        <div class="input-group mb-3">
+      <h1>🚀 URL Shortener</h1>
+
+      <!-- URL Input Form -->
+      <form action="/shorturls" method="POST" class="my-4">
+        <div class="input-group">
           <input
-            placeholder="URL"
             type="url"
             name="fullUrl"
             id="fullUrl"
-            class="form-control col mr-2"
+            class="form-control"
+            placeholder="Enter your long URL here"
+            required
           />
-          <button class="btn btn-success" type="submit">Shrink</button>
+          <button class="btn btn-primary" type="submit">Shrink</button>
         </div>
       </form>
 
-      <table
-        class="table align-middle table-striped table-hover table-responsive table-bordered border-secondary table-sm"
-      >
-        <thead class="table-dark">
-          <tr>
-            <th>Full URL</th>
-            <th>Short URL</th>
-            <th>Clicks</th>
-            <th>Delete URL</th>
-          </tr>
-        </thead>
-        <tbody>
+      <!-- Short URLs List -->
+      <% if (shorturls.length === 0) { %>
+        <div class="alert alert-info text-center">
+          No URLs shortened yet. Try it now!
+        </div>
+      <% } else { %>
+        <div class="row row-cols-1 row-cols-md-2 g-3">
           <% shorturls.forEach(shorturl => { %>
-          <tr>
-            <td><a href="<%= shorturl.full %>"><%= shorturl.full %></a></td>
-            <td><a href="<%= shorturl.short %>"><%= shorturl.short %></a></td>
-            <td><%= shorturl.clicks %></td>
-            <td>
-              <form method="POST" action="/<%= shorturl._id %>">
-                <input type="hidden" name="_method" value="DELETE" />
-                <button class="btn btn-danger" type="submit">Delete</button>
-              </form>
-            </td>
-          </tr>
+            <div class="col">
+              <div class="card shadow-sm">
+                <div class="card-body">
+                  <h5 class="card-title text-truncate">
+                    <a href="<%= shorturl.full %>" target="_blank"><%= shorturl.full %></a>
+                  </h5>
+                  <p class="card-text">
+                    Short URL: 
+                    <a href="<%= shorturl.short %>" target="_blank"><%= shorturl.short %></a>
+                    <button class="btn btn-sm btn-outline-secondary copy-btn" onclick="copyToClipboard('<%= shorturl.short %>')">Copy</button>
+                  </p>
+                  <p>
+                    <span class="badge bg-success">Clicks: <%= shorturl.clicks %></span>
+                  </p>
+                  <form method="POST" action="/<%= shorturl._id %>" onsubmit="return confirm('Are you sure you want to delete this URL?');">
+                    <input type="hidden" name="_method" value="DELETE" />
+                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                  </form>
+                </div>
+              </div>
+            </div>
           <% }) %>
-        </tbody>
-      </table>
+        </div>
+      <% } %>
     </div>
+
+    <script>
+      function copyToClipboard(text) {
+        navigator.clipboard.writeText(text)
+          .then(() => alert('Short URL copied to clipboard!'))
+          .catch(err => alert('Failed to copy: ' + err));
+      }
+    </script>
   </body>
 </html>
+
